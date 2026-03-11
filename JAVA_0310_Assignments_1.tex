@@ -1,0 +1,84 @@
+\documentclass[conference, a4paper]{IEEEtran}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xeCJK}
+
+% --- 字型設定 ---
+\setCJKmainfont{標楷體} % 中文設定為標楷體
+\setmainfont{Times New Roman} % 英文設定為 Times New Roman
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+
+\title{Object-Oriented Implementation of an Extended Console-Based Werewolf Game in Java}
+
+\author{\IEEEauthorblockN{蔡晟旭 (Student ID: 1113405013)}
+\IEEEauthorblockA{國立澎湖科技大學 資訊工程學系 \\
+National Penghu University of Science and Technology}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本報告旨在探討利用 Java 程式語言實作具備多角色與陣營機制的文字介面狼人殺遊戲（Werewolf Game）。透過物件導向程式設計（OOP）中的封裝（Encapsulation）、類別與物件的操作，以及陣列與控制流程的應用，本研究成功建構支援自訂角色數量、夜晚技能與白天投票系統的完整遊戲邏輯，並探討了中立陣營（如愚者）與常規陣營的特殊勝利條件判定機制。本實作符合現代軟體工程的模組化設計原則。
+
+\vspace{0.2cm}
+\textbf{GitHub Repository:} https://github.com/tch107146/JAVA-0310-Assignments-1
+\end{abstract}
+
+\begin{IEEEkeywords}
+Java Programming, Object-Oriented Programming, Encapsulation, Werewolf Game, Console Application.
+\end{IEEEkeywords}
+
+\section{Introduction}
+狼人殺（Werewolf）是一款經典的社交推理遊戲，玩家被劃分為不同陣營並透過夜晚技能與白天投票來達成各陣營的勝利條件 [cite: 78, 79]。本次實驗（Assignment 2）的核心目標在於從基礎的循序邏輯，邁向進階的物件導向設計 [cite: 88]。透過引入多種角色（預言家、狼人、平民、愚者）及不同陣營（Good, Bad, Neutral）[cite: 91, 93]，本實作深入演練了 Java 的類別設計、封裝保護以及複雜的條件判斷邏輯 [cite: 98, 99, 101]。
+
+\section{System Architecture}
+本系統採用物件導向思維進行架構設計，主要包含以下核心元件：
+\begin{itemize}
+    \item \textbf{Player Class}: 作為玩家物件的藍圖，負責儲存玩家的 \texttt{id}、角色名稱 (\texttt{roleName})、所屬陣營 (\texttt{camp}) 以及存活狀態 (\texttt{isAlive}) [cite: 98]。
+    \item \textbf{Encapsulation}: 嚴格遵守封裝原則，將 \texttt{Player} 類別內的所有屬性設為 \texttt{private}，並透過公開的 Getter 與 Setter 方法提供外部安全的存取管道，確保遊戲狀態不被異常竄改 [cite: 99]。
+\end{itemize}
+
+\section{Implementation Details}
+本程式採用 Java 進行開發，實作了完整的遊戲日夜交替邏輯：
+\begin{itemize}
+    \item \textbf{Arrays \& Loops}: 利用一維陣列 \texttt{Player[]} 儲存所有玩家實體，並使用 \texttt{while} 迴圈控制遊戲的天數推進，輔以 \texttt{for} 迴圈尋訪陣列以執行玩家行動（如狼人擊殺與預言家查驗） [cite: 100]。
+    \item \textbf{Night Abilities \& Voting}: 透過 \texttt{Scanner} 類別獲取使用者輸入 [cite: 103]，並利用 \texttt{nested if} 條件敘述驗證輸入合法性與目標存活狀態 [cite: 101]。白天採用多數決陣列計票系統進行放逐判定。
+    \item \textbf{Win-Condition Detection}: 將勝利判定邏輯獨立為 \texttt{checkWinCondition} 方法 [cite: 102]，實時統計各陣營存活人數，以觸發相應的勝利結局 [cite: 96]。
+\end{itemize}
+
+\section{Experimental Results}
+經系統實測，本程式能正確處理多陣營的複雜情境與邊界條件。在一次四人局（1狼、1預、1民、1愚者）的測試案例中：
+\begin{enumerate}
+    \item \textbf{夜晚行動}: 狼人（玩家3）成功擊殺預言家（玩家2）；同時預言家在死前成功查驗玩家3的陣營為 Bad。
+    \item \textbf{條件觸發}: 進入第1天白天並宣布玩家2死訊後，系統模組即時觸發勝利條件檢測。
+    \item \textbf{結果判定}: 由於好人陣營（Good）僅剩1人，狼人陣營（Bad）亦為1人，系統精準捕捉到「狼人數量 $\geq$ 好人數量」之條件，正確判定並終止遊戲，宣告狼人陣營獲勝。
+\end{enumerate}
+
+\begin{figure}[H] 
+  \centering
+  \IfFileExists{screenshot.png}{
+    \includegraphics[width=0.9\columnwidth]{screenshot.png}
+  }{
+    \framebox{\parbox{0.8\columnwidth}{\centering \vspace{1.5cm} [圖片檔案 screenshot.png 缺失] \\ 請將圖片放在本 .tex 檔所在目錄 \vspace{1.5cm}}}
+  }
+  \caption{Simulation output showing the werewolf camp (Bad) winning condition.}
+  \label{fig:result}
+\end{figure}
+
+\section{Discussion}
+在實作過程中發現，勝利條件的檢查時機至關重要。除了在每天白天投票結束後需檢查外，夜晚結算完傷亡進入白天之前，也必須執行 \texttt{checkWinCondition} 方法，以避免出現死亡人數已達標卻仍進入無意義投票環節的邏輯漏洞。此外，中立陣營（如愚者）的獨立獲勝條件（被白天投票放逐）有效豐富了遊戲的博弈深度。
+
+\section{Conclusion}
+本次作業成功建構了具備高擴充性的文字介面狼人殺系統。透過實作多陣營與技能邏輯，不僅加深了對 Java 陣列操作、條件控制與方法模組化的熟練度，更在實務上深刻體會到物件導向封裝對於狀態管理的重要性。
+
+\section{References}
+\noindent [1] X.-R. Huang, \textit{Lecture 1: Advanced Java Programming Exercises}, NPU, 2025. \par
+\noindent [2] K. Arnold, J. Gosling, and D. Holmes, \textit{The Java Programming Language}, 4th ed., Addison-Wesley Professional, 2005.
+
+\end{document}
